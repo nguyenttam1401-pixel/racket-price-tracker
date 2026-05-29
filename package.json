@@ -1,16 +1,23 @@
 {
   "name": "racket-price-tracker",
   "version": "0.1.0",
+  "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "crawl": "node crawl.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2",
+    "axios": "^1.16.1",
+    "cheerio": "^1.2.0",
+    "dotenv": "^17.4.2",
     "next": "16.2.6",
+    "openai": "^6.39.0",
+    "playwright": "^1.60.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },

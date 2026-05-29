@@ -1,69 +1,66 @@
 import OpenAI from 'openai'
-
-import { createClient }
-from '@supabase/supabase-js'
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-)
+import { NextResponse } from 'next/server'
 
 export async function POST(req) {
 
-  const body = await req.json()
+  try {
 
-  // lấy dữ liệu vợt
-  const { data: rackets } =
-    await supabase
-      .from('rackets')
-      .select('*')
+    // CHECK API KEY
+    if (!process.env.OPENAI_API_KEY) {
 
-  const prompt = `
-Bạn là chuyên gia định giá vợt cầu lông cũ tại Việt Nam.
+      return NextResponse.json({
+        error: 'Thiếu OPENAI_API_KEY'
+      }, {
+        status: 500
+      })
+    }
 
-Dữ liệu giá hiện tại:
+    const body = await req.json()
 
-${JSON.stringify(rackets)}
+    const {
+      message
+    } = body
 
-Người dùng nhập:
+    // CREATE OPENAI
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    })
 
-Tên vợt:
-${body.name}
+    // CHAT
+    const completion =
+      await openai.chat.completions.create({
 
-Tình trạng:
-${body.condition}
+        model: 'gpt-4o-mini',
 
-Hãy:
-- phân tích thị trường
-- so sánh với database
-- định giá hợp lý
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Bạn là chuyên gia tư vấn vợt cầu lông.'
+          },
+          {
+            role: 'user',
+            content: message
+          }
+        ]
 
-Trả về:
-- khoảng giá
-- nhận xét
-- độ dễ bán
-`
+      })
 
-  const completion =
-    await openai.chat.completions.create({
+    return NextResponse.json({
 
-      model: 'gpt-4.1-mini',
-
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ]
+      reply:
+        completion.choices[0].message.content
 
     })
 
-  return Response.json({
-    result:
-      completion.choices[0].message.content
-  })
+  } catch (err) {
+
+    return NextResponse.json({
+
+      error: err.message
+
+    }, {
+      status: 500
+    })
+  }
 }
